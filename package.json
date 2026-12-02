@@ -1,0 +1,56 @@
+{
+  "name": "tech-news-feed",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A retro terminal-style reader for tech, analysis, culture, security and privacy news from RSS and Atom feeds.",
+  "keywords": [
+    "rss",
+    "atom",
+    "feed-reader",
+    "tech-news",
+    "react",
+    "vite",
+    "tailwindcss"
+  ],
+  "homepage": "https://github.com/rickard-k/tech-news-feed#readme",
+  "bugs": {
+    "url": "https://github.com/rickard-k/tech-news-feed/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rickard-k/tech-news-feed.git"
+  },
+  "license": "MIT",
+  "author": "Rickard Karlsson",
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "fetch-feeds": "node scripts/fetch-feeds.ts"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.13",
+    "@rolldown/plugin-babel": "^0.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/babel__core": "^7.20.5",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "babel-plugin-react-compiler": "^1.0.0",
+    "oxlint": "^1.94.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0"
+  }
+}

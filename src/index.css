@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* Green-phosphor CRT palette */
+  --color-crt-bg: #0a0d0a;
+  --color-crt-panel: #0f150f;
+  --color-crt-line: #1f3a22;
+  --color-crt-dim: #6f9a6c;
+  --color-crt-fg: #c8f2c4;
+  --color-crt-bright: #eaffe7;
+  --color-crt-amber: #ffbf3f;
+  --color-crt-red: #ff6b5b;
+
+  --animate-blink: blink 1s step-end infinite;
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-crt-bg font-mono text-crt-fg antialiased;
+    /* Faint scanlines */
+    background-image: repeating-linear-gradient(
+      to bottom,
+      rgb(255 255 255 / 0.025) 0 1px,
+      transparent 1px 3px
+    );
+  }
+
+  ::selection {
+    @apply bg-crt-fg text-crt-bg;
+  }
+}
+
+@utility text-glow {
+  text-shadow: 0 0 6px rgb(200 242 196 / 0.35);
+}
