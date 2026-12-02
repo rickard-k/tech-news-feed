@@ -11,9 +11,13 @@
  * site's feeds/ URL), the currently published copy is kept instead, so one
  * flaky feed doesn't disappear from the site until its next successful fetch.
  *
+ * Also writes public/feeds/index.json with when each feed was last fetched
+ * (see src/lib/snapshot.ts), so the site can show how old its data is.
+ *
  * Requires Node 22.18+ (runs TypeScript directly).
  */
 import { mkdir, writeFile } from 'node:fs/promises'
+import { SNAPSHOT_INDEX_FILE, type SnapshotIndex } from '../src/lib/snapshot.ts'
 import { SOURCES, type FeedSource } from '../src/sources.ts'
 
 const OUT_DIR = new URL('../public/feeds/', import.meta.url)
@@ -60,8 +64,27 @@ async function fetchSource(source: FeedSource): Promise<Result> {
   }
 }
 
+/** The published index, so feeds kept via fallback keep their original fetch time. */
+async function previousIndex(): Promise<SnapshotIndex | null> {
+  if (!FALLBACK_BASE_URL) return null
+  try {
+    const response = await fetch(`${FALLBACK_BASE_URL}${SNAPSHOT_INDEX_FILE}`, { signal: AbortSignal.timeout(TIMEOUT_MS) })
+    return response.ok ? ((await response.json()) as SnapshotIndex) : null
+  } catch {
+    return null
+  }
+}
+
 await mkdir(OUT_DIR, { recursive: true })
-const results = await Promise.all(SOURCES.map(fetchSource))
+const [results, previous] = await Promise.all([Promise.all(SOURCES.map(fetchSource)), previousIndex()])
+
+const now = new Date().toISOString()
+const index: SnapshotIndex = { generatedAt: now, feeds: {} }
+for (const { source, status } of results) {
+  const fetchedAt = status === 'fresh' ? now : status === 'fallback' ? previous?.feeds[source.id]?.fetchedAt : undefined
+  if (fetchedAt) index.feeds[source.id] = { fetchedAt }
+}
+await writeFile(new URL(SNAPSHOT_INDEX_FILE, OUT_DIR), JSON.stringify(index, null, 2))
 
 const inActions = process.env.GITHUB_ACTIONS === 'true'
 for (const { source, status, detail } of results) {
