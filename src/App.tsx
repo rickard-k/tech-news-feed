@@ -26,6 +26,13 @@ const MAX_ITEMS = 50;
 /** Items shown in the merged "latest" view. */
 const MAX_LATEST_ITEMS = 100;
 
+/**
+ * Snapshots older than this get a "stale" warning. The deploy workflow runs
+ * every 30 minutes, but GitHub drops scheduled runs under load, so allow a
+ * few missed runs before flagging it.
+ */
+const STALE_AFTER_MS = 2 * 60 * 60_000;
+
 const SELECTED_KEY = 'tnf:selected';
 const COMPACT_KEY = 'tnf:compact';
 const SOURCE_BY_ID = new Map(SOURCES.map((s) => [s.id, s]));
@@ -141,6 +148,7 @@ function App() {
   const selectedSource = SOURCE_BY_ID.get(selectedId);
   const loadedIds = new Set(Object.keys(feeds));
   const updatedAt = snapshot ? new Date(snapshot.generatedAt) : null;
+  const stale = updatedAt !== null && now - updatedAt.getTime() > STALE_AFTER_MS;
 
   const viewProps = { now, compact, onToggleCompact: toggleCompact };
 
@@ -163,7 +171,16 @@ function App() {
               <time dateTime={updatedAt.toISOString()} title={updatedAt.toLocaleString()}>
                 {timeAgo(updatedAt, now)}
               </time>{' '}
-              · every 30 min
+              {stale ? (
+                <span
+                  className="text-crt-amber"
+                  title="Feeds normally refresh every 30 minutes, but the last few scheduled updates didn't run. Items may be out of date."
+                >
+                  · stale, may be out of date
+                </span>
+              ) : (
+                '· every 30 min'
+              )}
             </>
           ) : null}
         </p>

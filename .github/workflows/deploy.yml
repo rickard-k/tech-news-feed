@@ -6,9 +6,11 @@ on:
   push:
     branches: [main]
   schedule:
-    # Every 30 minutes. GitHub may start scheduled runs a few minutes late,
-    # and pauses them after 60 days without activity in the repository.
-    - cron: '*/30 * * * *'
+    # Every 30 minutes, at :17 and :47. Scheduled runs are best-effort: GitHub
+    # delays or silently drops them under load, most often at the top and half
+    # of the hour, so avoid :00 and :30. GitHub also pauses schedules after
+    # 60 days without activity in the repository.
+    - cron: '17,47 * * * *'
   workflow_dispatch:
 
 permissions:
